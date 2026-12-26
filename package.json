@@ -1,0 +1,16 @@
+{
+  "name": "kiln",
+  "private": true,
+  "description": "Kiln build journal with server-side storage",
+  "scripts": {
+    "start": "node server.js",
+    "build": "node scripts/migrate.mjs && node scripts/copy-static.mjs",
+    "test": "node journal.test.js"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "pg": "^8.16.3"
+  }
+}

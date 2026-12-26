@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Kiln — Build journal</title>
+    <meta
+      name="description"
+      content="A build journal for people who make things with AI tools. Entries are stored in SQLite on the server."
+    />
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <meta property="og:title" content="Kiln" />
+    <meta property="og:image" content="/og.jpg" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <a class="skip" href="#journal" data-i18n="skip">Skip to journal</a>
+
+    <header class="top">
+      <div class="brand">
+        <img class="mark" src="favicon.svg" alt="" width="40" height="40" />
+        <div>
+          <p class="eyebrow" data-i18n="eyebrow">Private build journal</p>
+          <h1 data-i18n="title">Kiln</h1>
+        </div>
+      </div>
+      <div class="top-actions">
+        <div class="top-row">
+          <div class="lang" role="group" aria-label="Language">
+            <button type="button" class="lang-btn" data-lang="en" aria-pressed="true">EN</button>
+            <button type="button" class="lang-btn" data-lang="zh" aria-pressed="false">中文</button>
+          </div>
+          <button type="button" class="primary" id="new-btn" data-i18n="newEntry">New entry</button>
+        </div>
+      </div>
+    </header>
+
+    <p id="sample-banner" class="sample-banner" hidden></p>
+    <p id="banner" class="banner" hidden></p>
+
+    <section class="summary" id="summary" aria-labelledby="summary-heading">
+      <div class="section-head">
+        <h2 id="summary-heading" data-i18n="activity">Activity</h2>
+        <p id="sample-flag" class="sample-flag" hidden data-i18n="sampleData">Sample data</p>
+      </div>
+      <div class="stats" id="stats"></div>
+      <div class="weeks card">
+        <p class="weeks-label" data-i18n="weekly">Weekly activity</p>
+        <div id="week-bars" class="week-bars"></div>
+      </div>
+    </section>
+
+    <main class="journal" id="journal" aria-labelledby="journal-heading">
+      <div class="toolbar card">
+        <div class="section-head">
+          <h2 id="journal-heading" data-i18n="journal">Journal</h2>
+          <p id="count" class="count"></p>
+        </div>
+        <label class="search">
+          <span class="sr-only" data-i18n="search">Search</span>
+          <input
+            id="search"
+            type="search"
+            autocomplete="off"
+            data-i18n-placeholder="searchPlaceholder"
+            placeholder="Search title, work, tools, projects, or notes"
+          />
+        </label>
+        <div id="status-filters" class="chips" role="toolbar" aria-label="Filter by status"></div>
+        <div id="project-filters" class="chips" role="toolbar" aria-label="Filter by project"></div>
+        <div id="tool-filters" class="chips" role="toolbar" aria-label="Filter by tool"></div>
+        <div class="io">
+          <button type="button" class="ghost" id="export-btn" data-i18n="export">Export JSON</button>
+          <button type="button" class="ghost" id="import-btn" data-i18n="import">Import JSON</button>
+          <button type="button" class="ghost" id="restore-btn" data-i18n="restore">Restore sample journal</button>
+          <input id="import-file" type="file" accept="application/json,.json" hidden />
+        </div>
+      </div>
+
+      <div id="empty" class="empty card" hidden>
+        <h3 data-i18n="emptyTitle">Nothing recorded yet</h3>
+        <p data-i18n="emptyBody">Write the first thing you built, or restore the sample journal.</p>
+      </div>
+
+      <div id="no-match" class="empty card" hidden>
+        <h3 data-i18n="noMatchTitle">No matching entries</h3>
+        <p data-i18n="noMatchBody">Try another search, or clear the filters.</p>
+      </div>
+
+      <div id="entry-groups" class="groups"></div>
+    </main>
+
+    <dialog id="composer-dialog" class="sheet">
+      <form id="entry-form" novalidate>
+        <div class="section-head">
+          <h2 id="composer-heading" data-i18n="newEntry">New entry</h2>
+          <button type="button" class="text-btn" id="cancel-edit" data-i18n="cancel">Cancel</button>
+        </div>
+        <div class="sheet-fields">
+          <input type="hidden" id="entry-id" />
+          <label>
+            <span data-i18n="fieldTitle">Title</span>
+            <input id="field-title" name="title" maxlength="120" required autocomplete="off" />
+          </label>
+          <div class="form-row">
+            <label>
+              <span data-i18n="fieldDate">Date</span>
+              <input id="field-date" name="date" type="date" required />
+            </label>
+            <label>
+              <span data-i18n="fieldStatus">Status</span>
+              <select id="field-status" name="status">
+                <option value="shipped" data-i18n="statusShipped">Shipped</option>
+                <option value="progress" data-i18n="statusProgress">In progress</option>
+                <option value="blocked" data-i18n="statusBlocked">Blocked</option>
+              </select>
+            </label>
+          </div>
+          <label>
+            <span data-i18n="fieldProject">Project</span>
+            <input id="field-project" name="project" maxlength="60" autocomplete="off" />
+          </label>
+          <label>
+            <span data-i18n="fieldBuilt">What you built</span>
+            <textarea id="field-built" name="built" maxlength="2000" rows="3" required></textarea>
+          </label>
+          <label>
+            <span data-i18n="fieldTools">Tools used</span>
+            <input
+              id="field-tools"
+              name="tools"
+              maxlength="240"
+              autocomplete="off"
+              data-i18n-placeholder="toolsPlaceholder"
+              placeholder="Cursor, Grok, a terminal…"
+            />
+          </label>
+          <label>
+            <span data-i18n="fieldTags">Tags</span>
+            <input
+              id="field-tags"
+              name="tags"
+              maxlength="160"
+              autocomplete="off"
+              data-i18n-placeholder="tagsPlaceholder"
+              placeholder="notes, design, storage"
+            />
+          </label>
+          <label>
+            <span data-i18n="fieldNote">Short note</span>
+            <textarea id="field-note" name="note" maxlength="2000" rows="2"></textarea>
+          </label>
+          <p id="form-error" class="form-error" hidden></p>
+        </div>
+        <button type="submit" class="primary" id="save-btn" data-i18n="save">Save entry</button>
+      </form>
+    </dialog>
+
+    <dialog id="detail-dialog" class="sheet detail-sheet">
+      <article id="detail-body"></article>
+    </dialog>
+
+    <dialog id="confirm-dialog">
+      <form method="dialog">
+        <h2 id="confirm-title" data-i18n="deleteTitle">Delete this entry?</h2>
+        <p id="confirm-copy"></p>
+        <div class="dialog-actions">
+          <button type="submit" value="cancel" class="ghost" data-i18n="cancel">Cancel</button>
+          <button type="submit" value="confirm" class="danger" id="confirm-action" data-i18n="delete">Delete</button>
+        </div>
+      </form>
+    </dialog>
+
+    <script src="journal.js"></script>
+    <script src="samples.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
